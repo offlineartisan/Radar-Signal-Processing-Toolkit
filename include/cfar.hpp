@@ -17,7 +17,7 @@ struct CfarParameters {
     double pfa = 1e-4;          // probability of false alarm
     CfarMethod method = CfarMethod::CellAveraging;
     int os_rank_percentile = 75;
-}
+};
 
 /*
 * CFAR (Constant False Alarm Rate) detection.
@@ -40,6 +40,6 @@ public:
 private:
     CfarParameters params_;
     [[nodiscard]] double threshold_factor(int num_training) const;
-}
+};
 
 }
