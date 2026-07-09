@@ -159,4 +159,4 @@ Please ensure code follows C++20 standards and includes unit tests for new featu
 This project is licensed under the MIT License. See the `LICENSE` file for details.
 
 ## Contact
-For questions or feedback, contact the maintainers at [insert contact email or repository issue tracker].
+For questions or feedback, contact the maintainers at abdelrahman.m.saad12@gmail.com.
