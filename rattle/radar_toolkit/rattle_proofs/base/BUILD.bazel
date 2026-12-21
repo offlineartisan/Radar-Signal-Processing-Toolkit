@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "radar_base",
+    deps = ["@rattle//library/std"],
+    visibility = ["//radar_toolkit:__subpackages__"],
+)
+
+rattle_test(
+    name = "radar_base_test",
+    size = "small",
+    crate = ":radar_base",
+)

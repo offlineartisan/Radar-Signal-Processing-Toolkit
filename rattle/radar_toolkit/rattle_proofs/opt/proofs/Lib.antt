@@ -1,0 +1,44 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Numbers.Simd use get_or-zip_with, lanes
+use Rattle.radar_opt.crate.needs
+from Rattle.radar_opt.specs use clane_f64, cmul_im64, cmul_re64, lane_f64, mag64
+from RattleIeee.Arithmetic use add, mul, sqrt, sub
+from RattleIeee.Float use Float, Format, binary64, canonical_nan, canonicalize
+from native.List use get_or, get_or-map, length
+from std.List use List, [], map, zip_with, ◌∷◌
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Canonicalization and lane lemmas are dsp_core's.
+from Rattle.dsp_core.specs.Lemmas.Canon use add-canon-l, add-canon-r, sqrt-canon, sub-canon-l, sub-canon-r
+from Rattle.dsp_core.specs.Lemmas.SimdLanes64 use simd_op64, simd_sqrt64
+
+pub ruleset default_tactic = (with_elements, auto, lanes, add-canon-l, add-canon-r, sub-canon-l, sub-canon-r, sqrt-canon)
+
+pub cmul_f64x4-returns {𝓁} : needs.cmul_f64x4-returns-goal {𝓁}
+cmul_f64x4-returns known l lt =
+    let hp0 = simd_op64 (mul binary64) known.args.sr known.args.rr known.mul-p0.result l known.mul-p0.ensures.value omega omega in
+    let hp1 = simd_op64 (mul binary64) known.args.si known.args.nr known.mul-p1.result l known.mul-p1.ensures.value omega omega in
+    let hs = simd_op64 (sub binary64) known.mul-p0.result known.mul-p1.result known.sub-r_re.result l known.sub-r_re.ensures.value omega omega in
+    let hq0 = simd_op64 (mul binary64) known.args.sr known.args.nr known.mul-q0.result l known.mul-q0.ensures.value omega omega in
+    let hq1 = simd_op64 (mul binary64) known.args.si known.args.rr known.mul-q1.result l known.mul-q1.ensures.value omega omega in
+    let ha = simd_op64 (add binary64) known.mul-q0.result known.mul-q1.result known.add-r_im.result l known.add-r_im.ensures.value omega omega in
+    let sl = sub-canon-l binary64 (lane_f64 known.mul-p0.result l) (lane_f64 known.mul-p1.result l) in
+    let sr = sub-canon-r binary64 (clane_f64 known.mul-p0.result l) (lane_f64 known.mul-p1.result l) in
+    let al = add-canon-l binary64 (lane_f64 known.mul-q0.result l) (lane_f64 known.mul-q1.result l) in
+    let ar = add-canon-r binary64 (clane_f64 known.mul-q0.result l) (lane_f64 known.mul-q1.result l) in
+    (grind_qf only (hp0, hp1, hs, sl, sr), grind_qf only (hq0, hq1, ha, al, ar))
+
+pub mag_f64x4-returns {𝓁} : needs.mag_f64x4-returns-goal {𝓁}
+mag_f64x4-returns known l lt =
+    let hr = simd_op64 (mul binary64) known.args.re known.args.re known.mul-r2.result l known.mul-r2.ensures.value omega omega in
+    let hi = simd_op64 (mul binary64) known.args.im known.args.im known.mul-i2.result l known.mul-i2.ensures.value omega omega in
+    let ha = simd_op64 (add binary64) known.mul-r2.result known.mul-i2.result known.add-sq.result l known.add-sq.ensures.value omega omega in
+    let hs = simd_sqrt64 known.add-sq.result known.sqrt.result l known.sqrt.ensures.value omega in
+    let al = add-canon-l binary64 (lane_f64 known.mul-r2.result l) (lane_f64 known.mul-i2.result l) in
+    let ar = add-canon-r binary64 (clane_f64 known.mul-r2.result l) (lane_f64 known.mul-i2.result l) in
+    let cs = sqrt-canon binary64 (lane_f64 known.add-sq.result l) in
+    grind_qf only (hr, hi, ha, hs, al, ar, cs)

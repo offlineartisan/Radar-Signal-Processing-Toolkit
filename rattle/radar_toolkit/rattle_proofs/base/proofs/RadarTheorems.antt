@@ -1,0 +1,38 @@
+-- 0-axiom Algebraic Radar DSP Theorems over ℚ for `radar_toolkit`.
+
+from Rattle.radar_base.specs use bfly_add_q, bfly_sub_q, cmul_conj_im_q, cmul_conj_re_q, cpx_norm_sq_q
+from RattleFloats.Solve.Rat use alike, atom, ring
+from reals.Rational.Rat use ℚ, 𝟘, 𝟙, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌*◌ as ◌*ℚ◌
+from std.Path use ◌≡◌
+
+-- 1. Matched-filter autocorrelation imaginary part vanishes identically.
+pub matched_autocorr_im_zero_q : (re im : ℚ) → cmul_conj_im_q re im re im ≡ 𝟘
+matched_autocorr_im_zero_q re im = ring (reify atom) unfold alike in tt
+
+-- 2. Matched-filter autocorrelation real part equals signal squared magnitude.
+pub matched_autocorr_re_norm_q : (re im : ℚ)
+    → cmul_conj_re_q re im re im ≡ cpx_norm_sq_q re im
+matched_autocorr_re_norm_q re im = ring (reify atom) unfold alike in tt
+
+-- 3. Matched-filter conjugate product preserves product of squared magnitudes.
+pub matched_norm_sq_q : (sr si rr ri : ℚ)
+    → cpx_norm_sq_q (cmul_conj_re_q sr si rr ri) (cmul_conj_im_q sr si rr ri)
+      ≡ cpx_norm_sq_q sr si *ℚ cpx_norm_sq_q rr ri
+matched_norm_sq_q sr si rr ri = ring (reify atom) unfold alike in tt
+
+-- 4. Matched-filter linearity in signal input (real part).
+pub matched_linear_re_q : (s1r s1i s2r s2i rr ri : ℚ)
+    → cmul_conj_re_q (s1r +ℚ s2r) (s1i +ℚ s2i) rr ri
+      ≡ cmul_conj_re_q s1r s1i rr ri +ℚ cmul_conj_re_q s2r s2i rr ri
+matched_linear_re_q s1r s1i s2r s2i rr ri = ring (reify atom) unfold alike in tt
+
+-- 5. Radix-2 butterfly exact Parseval energy conservation: |u+v|^2 + |u-v|^2 = 2(|u|^2 + |v|^2).
+pub radix2_parseval_q : (ur ui vr vi : ℚ)
+    → cpx_norm_sq_q (bfly_add_q ur vr) (bfly_add_q ui vi)
+      +ℚ cpx_norm_sq_q (bfly_sub_q ur vr) (bfly_sub_q ui vi)
+      ≡ (𝟙 +ℚ 𝟙) *ℚ (cpx_norm_sq_q ur ui +ℚ cpx_norm_sq_q vr vi)
+radix2_parseval_q ur ui vr vi = ring (reify atom) unfold alike in tt
+
+-- 6. CA-CFAR leading+lagging noise sum symmetry.
+pub cfar_window_sym_q : (lead lag : ℚ) → lead +ℚ lag ≡ lag +ℚ lead
+cfar_window_sym_q lead lag = ring (reify atom) unfold alike in tt

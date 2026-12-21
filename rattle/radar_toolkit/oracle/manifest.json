@@ -1,0 +1,15 @@
+{
+  "library": "radar_toolkit",
+  "upstream_repo": "https://github.com/hakan-demir/radar-toolkit",
+  "upstream_commit": "7af0d8f",
+  "license": "MIT",
+  "regime": "B",
+  "format": "little-endian IEEE-754 f64 (complex interleaved [re, im]), u32 detection indices",
+  "kernels": [
+    {"name": "ca_cfar", "n": 4096, "guard": 4, "training": 16, "pfa": 1e-4, "in_file": "inputs/cfar_profile_4096.f64.bin", "golden_file": "golden/ca_cfar_bins.u32.bin", "detections": [300, 1200, 2500, 3800]},
+    {"name": "go_cfar", "n": 4096, "guard": 4, "training": 16, "pfa": 1e-4, "in_file": "inputs/cfar_profile_4096.f64.bin", "golden_file": "golden/go_cfar_bins.u32.bin", "detections": [300, 1200, 2500, 3800]},
+    {"name": "so_cfar", "n": 4096, "guard": 4, "training": 16, "pfa": 1e-4, "in_file": "inputs/cfar_profile_4096.f64.bin", "golden_file": "golden/so_cfar_bins.u32.bin", "detections": [300, 1200, 2500, 3800]},
+    {"name": "matched_filter", "n": 256, "nref": 32, "sig_file": "inputs/mf_sig_256.cpx64.bin", "ref_file": "inputs/mf_ref_32.cpx64.bin", "golden_file": "golden/mf_out_256.cpx64.bin"},
+    {"name": "range_doppler_map", "npulses": 32, "nsamples": 256, "in_file": "inputs/rd_pulses_32x256.cpx64.bin", "golden_file": "golden/rd_map_32x256.f64.bin"}
+  ]
+}

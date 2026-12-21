@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="/home/offlineartisan/.t3/worktrees/rattle/rattle-native-3bb53374c6fa6507"
+APP="$ROOT/dsp_flow/radar_toolkit/gedk_app"
+PROTO="$ROOT/prototypes"
+
+echo "=== 1. Zero-axiom check (prototypes/radar_toolkit/) ==="
+if grep -rnE '^\s*(pub\s+)?(axiom|postulate)\b|\b(sorry|admit|unproved)\b|proved\s*=\s*False' "$PROTO/radar_toolkit/" "$PROTO/dsp_core/"; then
+    echo "FAIL: forbidden proof keyword found" >&2
+    exit 1
+fi
+echo "OK: 0 axioms / 0 unproved"
+
+echo "=== 2. Bazel proofs & tests (--nocache_test_results) ==="
+(cd "$PROTO" && bazel test //radar_toolkit/... //dsp_core/... --nocache_test_results && bazel build //radar_toolkit:radar_bridge //radar_toolkit:libradar_toolkit_rattle.so)
+
+echo "=== 3. Default zero-Rattle offline pure-Rust tests ==="
+(cd "$APP" && cargo test --offline --release)
+
+echo "=== 4. Rattle-enabled parity across all RADAR_RATTLE modes ==="
+for mode in rust base opt all; do
+    echo "--- RADAR_RATTLE=$mode ---"
+    (cd "$APP" && RADAR_RATTLE="$mode" cargo test --offline --release --features rattle)
+done
+
+echo "=== 5. Snapshot intact check ==="
+test -f "$APP/orig_snapshot/dsp.rs"
+
+echo "=== ALL RADAR_TOOLKIT CHECKS PASSED ==="

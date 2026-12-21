@@ -1,0 +1,163 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Proved scalar baseline kernels for `radar_toolkit` (CA/GO/SO-CFAR and complex matched filter,
+//! Regime B exact 0 ULP).
+
+use core::ops::{Add, Div, Mul, Sub};
+use core::simd::prelude::*;
+
+#[inline(always)]
+fn add64(a: f64, b: f64) -> f64 { a.add(b) }
+#[inline(always)]
+fn sub64(a: f64, b: f64) -> f64 { a.sub(b) }
+#[inline(always)]
+fn mul64(a: f64, b: f64) -> f64 { a.mul(b) }
+#[inline(always)]
+fn div64(a: f64, b: f64) -> f64 { a.div(b) }
+#[inline(always)]
+fn usize_to_f64(x: usize) -> f64 {
+    u64x2::from_array([x as u64, 0]).cast::<f64>().to_array()[0]
+}
+
+/// Proved scalar CA/GO/SO-CFAR detector (`method`: 0=CA, 1=GO, 2=SO).
+/// Writes detected cell indices into `out_idx` and returns detection count.
+pub fn cfar_detect_base(
+    profile: &[f64],
+    out_idx: &mut [u32],
+    n: usize,
+    g: usize,
+    t: usize,
+    alpha: f64,
+    method: u32,
+) -> usize
+    requires {
+        (1 ≤ t)
+        × (2 * (g + t) < n)
+        × (n ≤ length profile.now)
+        × (n ≤ length out_idx.old)
+        × (n < 4294967296)
+    }
+    ensures {
+        (result ≤ n)
+        × (length out_idx.new ≡ length out_idx.old)
+    }
+{
+    let window = g + t;
+    let end_cut = n - window;
+    let denom_ca = usize_to_f64(2 * t);
+    let denom_t = usize_to_f64(t);
+    let mut count: usize = 0;
+    let mut cut: usize = window;
+    while cut < end_cut {
+        let noise = if method == 0 {
+            let mut sum: f64 = 0.0;
+            let mut k1: usize = 0;
+            while k1 < t {
+                sum = add64(sum, profile[cut + g + 1 + k1]);
+                k1 += 1;
+            }
+            let mut k2: usize = 0;
+            while k2 < t {
+                sum = add64(sum, profile[cut - g - 1 - k2]);
+                k2 += 1;
+            }
+            div64(sum, denom_ca)
+        } else {
+            let mut lead_sum: f64 = 0.0;
+            let mut lag_sum: f64 = 0.0;
+            let mut k3: usize = 0;
+            while k3 < t {
+                lead_sum = add64(lead_sum, profile[cut + g + 1 + k3]);
+                lag_sum = add64(lag_sum, profile[cut - g - 1 - k3]);
+                k3 += 1;
+            }
+            let lead_mean = div64(lead_sum, denom_t);
+            let lag_mean = div64(lag_sum, denom_t);
+            if method == 1 {
+                if lead_mean < lag_mean { lag_mean } else { lead_mean }
+            } else {
+                if lag_mean < lead_mean { lag_mean } else { lead_mean }
+            }
+        };
+        let threshold = mul64(alpha, noise);
+        if profile[cut] > threshold {
+            if count < n {
+                out_idx[count] = cut as u32;
+                count += 1;
+            }
+        }
+        cut += 1;
+    }
+    count
+}
+
+/// Proved scalar complex matched filter (`output[i] = sum_{j=0}^{min(ref_len, i+1)-1} sig[i-j] * conj(ref[j])`).
+pub fn matched_filter_base(
+    sig_re: &[f64],
+    sig_im: &[f64],
+    ref_re: &[f64],
+    ref_im: &[f64],
+    out_re: &mut [f64],
+    out_im: &mut [f64],
+    sig_len: usize,
+    ref_len: usize,
+)
+    requires {
+        (sig_len ≤ length sig_re.now)
+        × (sig_len ≤ length sig_im.now)
+        × (ref_len ≤ length ref_re.now)
+        × (ref_len ≤ length ref_im.now)
+        × (sig_len ≤ length out_re.old)
+        × (sig_len ≤ length out_im.old)
+    }
+    ensures {
+        (length out_re.new ≡ length out_re.old)
+        × (length out_im.new ≡ length out_im.old)
+    }
+{
+    let mut i: usize = 0;
+    while i < sig_len {
+        let taps = if ref_len < i + 1 { ref_len } else { i + 1 };
+        let mut acc_re: f64 = 0.0;
+        let mut acc_im: f64 = 0.0;
+        let mut j: usize = 0;
+        while j < taps {
+            let sr = sig_re[i - j];
+            let si = sig_im[i - j];
+            let rr = ref_re[j];
+            let ri = ref_im[j];
+            // sig * conj(ref) = (sr*rr + si*ri) + i*(si*rr - sr*ri)
+            // Note: in Rust Complex::mul with conj(rr, -ri):
+            // re = sr*rr - si*(-ri), im = sr*(-ri) + si*rr
+            let neg_ri = sub64(0.0, ri);
+            acc_re = add64(acc_re, sub64(mul64(sr, rr), mul64(si, neg_ri)));
+            acc_im = add64(acc_im, add64(mul64(sr, neg_ri), mul64(si, rr)));
+            j += 1;
+        }
+        out_re[i] = acc_re;
+        out_im[i] = acc_im;
+        i += 1;
+    }
+}
+
+#[test]
+fn test_radar_base()
+    panics_only_if { ⊤ }
+{
+    let mut prof: [f64; 16] = [1.0; 16];
+    prof[8] = 100.0;
+    let mut out: [u32; 16] = [0; 16];
+    let c = cfar_detect_base(&prof, &mut out, 16, 1, 2, 5.0, 0);
+    assert_eq!(c, 1);
+    assert_eq!(out[0], 8);
+    let sr: [f64; 4] = [1.0, 2.0, 3.0, 4.0];
+    let si: [f64; 4] = [0.0; 4];
+    let rr: [f64; 2] = [1.0, 1.0];
+    let ri: [f64; 2] = [0.0; 2];
+    let mut or: [f64; 4] = [0.0; 4];
+    let mut oi: [f64; 4] = [0.0; 4];
+    matched_filter_base(&sr, &si, &rr, &ri, &mut or, &mut oi, 4, 2);
+    assert_eq!(or[0], 1.0);
+    assert_eq!(or[3], 7.0);
+}

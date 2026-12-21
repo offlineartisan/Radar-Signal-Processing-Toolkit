@@ -1,0 +1,18 @@
+-- Algebraic rational specifications for radar CFAR, matched filtering & FFT (`radar_toolkit`).
+
+from reals.Rational.Rat use ℚ, 𝟘, 𝟙, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌*◌ as ◌*ℚ◌
+
+abbrev pub cmul_conj_re_q : ℚ → ℚ → ℚ → ℚ → ℚ
+cmul_conj_re_q sr si rr ri = sr *ℚ rr +ℚ si *ℚ ri
+
+abbrev pub cmul_conj_im_q : ℚ → ℚ → ℚ → ℚ → ℚ
+cmul_conj_im_q sr si rr ri = si *ℚ rr -ℚ sr *ℚ ri
+
+abbrev pub cpx_norm_sq_q : ℚ → ℚ → ℚ
+cpx_norm_sq_q re im = re *ℚ re +ℚ im *ℚ im
+
+abbrev pub bfly_add_q : ℚ → ℚ → ℚ
+bfly_add_q u v = u +ℚ v
+
+abbrev pub bfly_sub_q : ℚ → ℚ → ℚ
+bfly_sub_q u v = u -ℚ v

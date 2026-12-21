@@ -1,0 +1,122 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from Rattle.radar_opt.crate.given use
+    cfar_detect_opt-given, cpx_mag_batch_opt-given, matched_filter_opt-given, radix2_stage_opt-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub cfar_detect_opt {𝓁} : cfar_detect_opt-given {𝓁, _}
+cfar_detect_opt = record {
+  loop-cut = λ now.
+    (now.cut ≤ now.end_cut)
+    × (now.window ≤ now.cut)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-cut-measure = λ now. now.end_cut - now.cut;
+  loop-k1 = λ now.
+    (now.k1 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-k1-measure = λ now. now.t - now.k1;
+  loop-k2 = λ now.
+    (now.k2 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-k2-measure = λ now. now.t - now.k2;
+  loop-k3 = λ now.
+    (now.k3 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-k3-measure = λ now. now.t - now.k3;
+  loop-idx_l = λ now.
+    (now.idx_l ≤ 4)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-idx_l-measure = λ now. 4 - now.idx_l;
+  loop-l = λ now.
+    (now.l ≤ 4)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-l-measure = λ now. 4 - now.l;
+  loop-cut_tail = λ now.
+    (now.cut_tail ≤ now.end_cut)
+    × (now.window ≤ now.cut_tail)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-cut_tail-measure = λ now. now.end_cut - now.cut_tail;
+  loop-kt1 = λ now.
+    (now.kt1 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-kt1-measure = λ now. now.t - now.kt1;
+  loop-kt2 = λ now.
+    (now.kt2 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-kt2-measure = λ now. now.t - now.kt2;
+  loop-kt3 = λ now.
+    (now.kt3 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-kt3-measure = λ now. now.t - now.kt3;
+}
+
+abbrev pub matched_filter_opt {𝓁} : matched_filter_opt-given {𝓁, _}
+matched_filter_opt = record {
+  loop-ip = λ now.
+    (now.ip ≤ now.prefix_end)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-ip-measure = λ now. now.prefix_end - now.ip;
+  loop-jp = λ now.
+    (now.jp ≤ now.taps_p)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-jp-measure = λ now. now.taps_p - now.jp;
+  loop-i = λ now.
+    (now.i ≤ now.sig_len)
+    × (now.prefix_end ≤ now.i)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-i-measure = λ now. now.sig_len - now.i;
+  loop-j = λ now.
+    (now.j ≤ now.ref_len)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-j-measure = λ now. now.ref_len - now.j;
+  loop-it = λ now.
+    (now.it ≤ now.sig_len)
+    × (now.prefix_end ≤ now.it)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-it-measure = λ now. now.sig_len - now.it;
+  loop-jt = λ now.
+    (now.jt ≤ now.ref_len)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-jt-measure = λ now. now.ref_len - now.jt;
+}
+
+abbrev pub radix2_stage_opt {𝓁} : radix2_stage_opt-given {𝓁, _}
+radix2_stage_opt = record {
+  loop-blk = λ now.
+    (now.blk ≤ now.n)
+    × (length now.re.old ≡ length now.args.re.old)
+    × (length now.im.old ≡ length now.args.im.old);
+  loop-blk-measure = λ now. now.n - now.blk;
+  loop-k = λ now.
+    (now.k ≤ now.half)
+    × (length now.re.old ≡ length now.args.re.old)
+    × (length now.im.old ≡ length now.args.im.old);
+  loop-k-measure = λ now. now.half - now.k;
+}
+
+abbrev pub cpx_mag_batch_opt {𝓁} : cpx_mag_batch_opt-given {𝓁, _}
+cpx_mag_batch_opt = record {
+  loop-i = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+  loop-it = λ now. (now.it ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-it-measure = λ now. now.n - now.it;
+}

@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "radar_opt",
+    deps = [
+        "//dsp_core",
+        "@rattle//library/std",
+    ],
+    visibility = ["//radar_toolkit:__subpackages__"],
+)
+
+rattle_test(
+    name = "radar_opt_test",
+    size = "small",
+    crate = ":radar_opt",
+)

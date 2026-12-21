@@ -1,0 +1,17 @@
+-- Exact IEEE-754 binary64 SIMD specifications for optimized `radar_toolkit` kernels.
+
+from Prim.Native.Nat use ℕ
+from RattleIeee.Arithmetic use add, mul, sqrt, sub
+pub from Rattle.dsp_core.specs use clane_f64, lane_f64
+pub from RattleIeee.Float use Float, Format, binary64, canonical_nan, canonicalize
+from native.List use get_or
+from std.List use List
+
+abbrev pub cmul_re64 : Float → Float → Float → Float → Float
+cmul_re64 sr si rr nr = sub binary64 (mul binary64 sr rr) (mul binary64 si nr)
+
+abbrev pub cmul_im64 : Float → Float → Float → Float → Float
+cmul_im64 sr si rr nr = add binary64 (mul binary64 sr nr) (mul binary64 si rr)
+
+abbrev pub mag64 : Float → Float → Float
+mag64 re im = sqrt binary64 (add binary64 (mul binary64 re re) (mul binary64 im im))

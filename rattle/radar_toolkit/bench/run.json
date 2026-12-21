@@ -1,0 +1,48 @@
+{
+  "slug": "radar_toolkit",
+  "rounds": 15,
+  "seed": 20261221,
+  "cpu": 0,
+  "summary": {
+    "ca_cfar_4096": {
+      "orig_us": 47.578,
+      "rattle_opt_us": 8.858,
+      "backport_us": 16.953,
+      "rattle_speedup": 5.371189884849853,
+      "backport_speedup": 2.8064649324603317,
+      "capture_pct": 79.0934917355372
+    },
+    "go_cfar_4096": {
+      "orig_us": 39.859,
+      "rattle_opt_us": 9.033,
+      "backport_us": 20.594,
+      "rattle_speedup": 4.4125982508579655,
+      "backport_speedup": 1.935466640769156,
+      "capture_pct": 62.49594498150912
+    },
+    "so_cfar_4096": {
+      "orig_us": 37.626,
+      "rattle_opt_us": 8.916,
+      "backport_us": 20.321,
+      "rattle_speedup": 4.220053835800807,
+      "backport_speedup": 1.8515821071797645,
+      "capture_pct": 60.27516544757924
+    },
+    "matched_filter_256x32": {
+      "orig_us": 5.589,
+      "rattle_opt_us": 2.359,
+      "backport_us": 4.676,
+      "rattle_speedup": 2.3692242475625265,
+      "backport_speedup": 1.1952523524379812,
+      "capture_pct": 28.266253869969045
+    },
+    "range_doppler_32x256": {
+      "orig_us": 296.39,
+      "rattle_opt_us": 39.024,
+      "backport_us": 101.195,
+      "rattle_speedup": 7.595069700697007,
+      "backport_speedup": 2.9288996491921537,
+      "capture_pct": 75.84335149165003
+    }
+  }
+}

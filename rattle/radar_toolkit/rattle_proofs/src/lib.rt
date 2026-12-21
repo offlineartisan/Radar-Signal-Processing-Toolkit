@@ -1,0 +1,150 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! C ABI bridge for proved `radar_toolkit` baseline and AVX2 SIMD kernels.
+
+#[unsafe(no_mangle)]
+pub extern "C" fn radar_rattle_cfar_detect_base(
+    profile: &[f64],
+    out_idx: &mut [u32],
+    n: usize,
+    g: usize,
+    t: usize,
+    alpha: f64,
+    method: u32,
+) -> usize
+    requires {
+        (1 ≤ t)
+        × (2 * (g + t) < n)
+        × (n ≤ length profile.now)
+        × (n ≤ length out_idx.old)
+        × (n < 4294967296)
+    }
+    ensures {
+        (result ≤ n)
+        × (length out_idx.new ≡ length out_idx.old)
+    }
+{
+    radar_base::cfar_detect_base(profile, out_idx, n, g, t, alpha, method)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn radar_rattle_matched_filter_base(
+    sig_re: &[f64],
+    sig_im: &[f64],
+    ref_re: &[f64],
+    ref_im: &[f64],
+    out_re: &mut [f64],
+    out_im: &mut [f64],
+    sig_len: usize,
+    ref_len: usize,
+)
+    requires {
+        (sig_len ≤ length sig_re.now)
+        × (sig_len ≤ length sig_im.now)
+        × (ref_len ≤ length ref_re.now)
+        × (ref_len ≤ length ref_im.now)
+        × (sig_len ≤ length out_re.old)
+        × (sig_len ≤ length out_im.old)
+    }
+    ensures {
+        (length out_re.new ≡ length out_re.old)
+        × (length out_im.new ≡ length out_im.old)
+    }
+{
+    radar_base::matched_filter_base(sig_re, sig_im, ref_re, ref_im, out_re, out_im, sig_len, ref_len);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn radar_rattle_cfar_detect_opt(
+    profile: &[f64],
+    out_idx: &mut [u32],
+    n: usize,
+    g: usize,
+    t: usize,
+    alpha: f64,
+    method: u32,
+) -> usize
+    requires {
+        (1 ≤ t)
+        × (2 * (g + t) < n)
+        × (n ≤ length profile.now)
+        × (n ≤ length out_idx.old)
+        × (n < 4294967296)
+    }
+    ensures {
+        (result ≤ n)
+        × (length out_idx.new ≡ length out_idx.old)
+    }
+{
+    radar_opt::cfar_detect_opt(profile, out_idx, n, g, t, alpha, method)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn radar_rattle_matched_filter_opt(
+    sig_re: &[f64],
+    sig_im: &[f64],
+    ref_re: &[f64],
+    ref_im: &[f64],
+    out_re: &mut [f64],
+    out_im: &mut [f64],
+    sig_len: usize,
+    ref_len: usize,
+)
+    requires {
+        (sig_len ≤ length sig_re.now)
+        × (sig_len ≤ length sig_im.now)
+        × (ref_len ≤ length ref_re.now)
+        × (ref_len ≤ length ref_im.now)
+        × (sig_len ≤ length out_re.old)
+        × (sig_len ≤ length out_im.old)
+    }
+    ensures {
+        (length out_re.new ≡ length out_re.old)
+        × (length out_im.new ≡ length out_im.old)
+    }
+{
+    radar_opt::matched_filter_opt(sig_re, sig_im, ref_re, ref_im, out_re, out_im, sig_len, ref_len);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn radar_rattle_radix2_stage_opt(
+    re: &mut [f64],
+    im: &mut [f64],
+    tw_re: &[f64],
+    tw_im: &[f64],
+    n: usize,
+    half: usize,
+)
+    requires {
+        (1 ≤ half)
+        × (2 * half ≤ n)
+        × (n ≤ length re.old)
+        × (n ≤ length im.old)
+        × (half ≤ length tw_re.now)
+        × (half ≤ length tw_im.now)
+    }
+    ensures {
+        (length re.new ≡ length re.old)
+        × (length im.new ≡ length im.old)
+    }
+{
+    radar_opt::radix2_stage_opt(re, im, tw_re, tw_im, n, half);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn radar_rattle_cpx_mag_batch_opt(
+    re: &[f64],
+    im: &[f64],
+    out: &mut [f64],
+    n: usize,
+)
+    requires {
+        (n ≤ length re.now)
+        × (n ≤ length im.now)
+        × (n ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    radar_opt::cpx_mag_batch_opt(re, im, out, n);
+}

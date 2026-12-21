@@ -1,0 +1,47 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌≤◌
+from Rattle.radar_base.crate.given use
+    cfar_detect_base-given, matched_filter_base-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub cfar_detect_base {𝓁} : cfar_detect_base-given {𝓁, _}
+cfar_detect_base = record {
+  loop-cut = λ now.
+    (now.cut ≤ now.end_cut)
+    × (now.window ≤ now.cut)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-cut-measure = λ now. now.end_cut - now.cut;
+  loop-k1 = λ now.
+    (now.k1 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-k1-measure = λ now. now.t - now.k1;
+  loop-k2 = λ now.
+    (now.k2 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-k2-measure = λ now. now.t - now.k2;
+  loop-k3 = λ now.
+    (now.k3 ≤ now.t)
+    × (now.count ≤ now.n)
+    × (length now.out_idx.old ≡ length now.args.out_idx.old);
+  loop-k3-measure = λ now. now.t - now.k3;
+}
+
+abbrev pub matched_filter_base {𝓁} : matched_filter_base-given {𝓁, _}
+matched_filter_base = record {
+  loop-i = λ now.
+    (now.i ≤ now.sig_len)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-i-measure = λ now. now.sig_len - now.i;
+  loop-j = λ now.
+    (now.j ≤ now.taps)
+    × (length now.out_re.old ≡ length now.args.out_re.old)
+    × (length now.out_im.old ≡ length now.args.out_im.old);
+  loop-j-measure = λ now. now.taps - now.j;
+}
