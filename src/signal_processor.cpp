@@ -7,7 +7,8 @@ namespace RadarToolkit {
 constexpr double PI = 3.14159265358979323846;
 constexpr double C = 3.0e8;
 
-void SignalProcessor::fft(std::vector<std::complex<double>>& data, bool inverse) {
+namespace {
+void fft_unscaled(std::vector<std::complex<double>>& data, bool inverse) {
     size_t n = data.size();
     if (n <= 1) return;
 
@@ -17,16 +18,30 @@ void SignalProcessor::fft(std::vector<std::complex<double>>& data, bool inverse)
         odd[i] = data[i * 2 + 1];
     }
 
-    fft(even, inverse);
-    fft(odd, inverse);
+    fft_unscaled(even, inverse);
+    fft_unscaled(odd, inverse);
 
-    double angle = 2 * PI / n * (inverse ? -1 : 1);
+    // Standard DSP convention (matches radar_toolkit::fft::fft_radix2):
+    // forward uses -2*PI/n; inverse uses +2*PI/n with 1/n scaling.
+    double angle = 2 * PI / n * (inverse ? 1 : -1);
     std::complex<double> w(1), wn(std::cos(angle), std::sin(angle));
     for (size_t i = 0; i < n / 2; ++i) {
         std::complex<double> t = w * odd[i];
         data[i] = even[i] + t;
         data[i + n / 2] = even[i] - t;
         w *= wn;
+    }
+}
+} // namespace
+
+void SignalProcessor::fft(std::vector<std::complex<double>>& data, bool inverse) {
+    size_t n = data.size();
+    if (n <= 1) return;
+    fft_unscaled(data, inverse);
+    if (inverse) {
+        for (auto& x : data) {
+            x /= static_cast<double>(n);
+        }
     }
 }
 
