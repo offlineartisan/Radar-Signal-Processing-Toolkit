@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "../include/fft.hpp"
+#include "../include/signal_processor.h"
 
 using namespace radar_toolkit;
 
@@ -62,4 +63,14 @@ TEST(Fft, RadixTwoThrowsOnNonPowerOfTwo) {
 TEST(Fft, EmptyInputReturnsEmpty) {
     ComplexVec empty;
     EXPECT_TRUE(fft::fft(empty, false).empty());
+}
+
+TEST(Fft, SignalProcessorForwardBin) {
+    // One positive cycle in four samples peaks in bin 1, not its mirror in bin 3.
+    const ComplexVec tone = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+    const auto map = RadarToolkit::SignalProcessor::rangeDopplerMap({tone}, 1.0, 4.0);
+    ASSERT_EQ(map.size(), 1u);
+    ASSERT_EQ(map[0].size(), tone.size());
+    EXPECT_NEAR(map[0][1], 4.0, 1e-9);
+    EXPECT_NEAR(map[0][3], 0.0, 1e-9);
 }
